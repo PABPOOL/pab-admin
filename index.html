@@ -356,10 +356,11 @@ function home() {
   </div>
   ${isCur ? regCard() : ''}
   ${ms.ok ? `<div class="card tap" data-tab="sales">
-    <div class="hd"><h3>등록 인원</h3><span class="s">통합명부 ${esc(ms.asOf)} · ${ms.expired ? `만료 지난 ${fmt(ms.expired)}명 뺌` : '지금'}</span></div>
-    <div class="row"><span><span class="big pro num">${fmt(ms.now)}</span><span class="unit">명</span></span><span class="mut">손익분기 ${fmt(ms.need)}명 · 목표 ${fmt(ms.goal)}명</span></div>
-    <div class="meter"><i style="width:${Math.min(100, ms.now / Math.max(ms.goal, ms.now, 1) * 100)}%;background:var(--profit)"></i></div>
-    <div class="row"><span class="k ${ms.now - ms.need >= 0 ? 'pro' : 'loss'}">${ms.now - ms.need >= 0 ? `손익분기보다 ${fmt(ms.now - ms.need)}명 많아요` : `손익분기까지 ${fmt(ms.need - ms.now)}명`}</span><span class="k">회원 10명 = 월 ${fm(ms.avg * 10)}만</span></div>
+    <div class="hd"><h3>등록 인원</h3><span class="s">통합명부 ${esc(ms.asOf)} · 지금</span></div>
+    <div class="row"><span><span class="big pro num">${fmt(ms.people || ms.now)}</span><span class="unit">명</span></span><span class="mut">손익분기 ${fmt(ms.need)}건 · 목표 ${fmt(ms.goal)}명</span></div>
+    ${ms.people ? `<div class="k mut" style="font-size:11.5px">수강권 ${fmt(ms.now)}건(두 수업 결제 = 2) · 만료 지난 ${fmt(ms.expired)}명 뺌</div>` : ''}
+    <div class="meter"><i style="width:${Math.min(100, (ms.people || ms.now) / Math.max(ms.goal, ms.people || ms.now, 1) * 100)}%;background:var(--profit)"></i></div>
+    <div class="row"><span class="k ${ms.now - ms.need >= 0 ? 'pro' : 'loss'}">${ms.now - ms.need >= 0 ? `손익분기보다 ${fmt(ms.now - ms.need)}건 많아요` : `손익분기까지 ${fmt(ms.need - ms.now)}건`}</span><span class="k">수강권 10건 = 월 ${fm(ms.avg * 10)}만</span></div>
     <div class="more">수업별 인원 보기 ›</div>
   </div>` : ''}
   <div class="card tap" data-dr="cats">
@@ -416,7 +417,7 @@ function memberStats() {
   const months = [...new Set(D.classRows.map(r => r[0]))].sort().filter(x => x < D.today.slice(0, 7)).slice(-3);
   const nonT = (D.nonMember || []).reduce((a, k) => a + D.classRows.filter(r => r[1] === k && months.includes(r[0])).reduce((b, r) => b + r[4], 0) / Math.max(1, months.length), 0);
   const cost = planCats().reduce((a, k) => a + baseline(k), 0);
-  return { ok: true, now: R.total || ppl, need: avg ? Math.round((cost - nonT) / avg) : 0, avg, goal: R.goal || 0, asOf: R.asOf || '', expired: R.expired || 0 };
+  return { ok: true, now: R.total || ppl, need: avg ? Math.round((cost - nonT) / avg) : 0, avg, goal: R.goal || 0, asOf: R.asOf || '', expired: R.expired || 0, people: R.people || 0 };
 }
 
 // ---------- 눌러서 자세히(drill): 일별 매출 → 그날 입금 / 카테고리 → 세부 → 거래 ----------
